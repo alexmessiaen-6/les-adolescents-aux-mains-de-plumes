@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Les ados aux mains de plumes</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Georgia', serif;
+      background: url("https://i.pinimg.com/736x/f6/c1/41/f6c141fe128b73529b1cb94bfae7bf60.jpg");
+      background-size: cover;
+      background-position: center;
+      color: #f1f1f1;
+    }
+
+    header {
+      padding: 30px;
+      text-align: center;
+      font-size: 32px;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(5px);
+    }
+
+    .citation {
+      font-size: 16px;
+      opacity: 0.85;
+      margin-top: 10px;
+      font-style: italic;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 30px auto;
+      padding: 20px;
+      background: rgba(0,0,0,0.5);
+      border-radius: 15px;
+    }
+
+    textarea, input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+    }
+
+    textarea {
+      height: 150px;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      background: #6a11cb;
+      color: white;
+      cursor: pointer;
+    }
+
+    .poeme {
+      background: rgba(0,0,0,0.6);
+      padding: 15px;
+      margin-top: 20px;
+      border-radius: 10px;
+      white-space: pre-line;
+    }
+
+    .titre {
+      font-weight: bold;
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    .auteur {
+      margin-top: 10px;
+      font-size: 14px;
+      opacity: 0.7;
+      font-style: italic;
+    }
+
+    .like {
+      margin-top: 10px;
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    .section {
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,0.2);
+    }
+
+    a {
+      color: #fff;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  📖 Une ado pas comme les autres
+  <div style="font-size:14px; opacity:0.7; margin-top:10px;">par Alex Messiaen</div>
+  <div class="citation">
+    « la vie est pleine d'aventures et moi, jeune fille de l'ombre, parlera des blessures et des joies qui nous encombrent »
+  </div>
+</header>
+
+<div class="container">
+  <h3>Publier un poème</h3>
+  <input type="text" id="titre" placeholder="Titre du poème">
+  <textarea id="texte" placeholder="Écris ton poème ici..."></textarea>
+  <button onclick="publier()">Publier</button>
+
+  <div id="liste"></div>
+
+  <div class="section">
+    <h3>📩 Participer par mail</h3>
+    <p>Tu peux envoyer tes poèmes ici :</p>
+    <a href="mailto:alexmssn.pro19@gmail.com">alexmssn.pro19@gmail.com</a>
+  </div>
+</div>
+
+<script>
+  function publier() {
+    const titre = document.getElementById("titre").value;
+    const texte = document.getElementById("texte").value;
+
+    if (!titre || !texte) {
+      alert("toi aussi utilise ta plume");
+      return;
+    }
+
+    const poeme = { titre, texte, likes: 0 };
+
+    let poemes = JSON.parse(localStorage.getItem("poemes")) || [];
+    poemes.unshift(poeme);
+    localStorage.setItem("poemes", JSON.stringify(poemes));
+
+    afficher();
+
+    document.getElementById("titre").value = "";
+    document.getElementById("texte").value = "";
+  }
+
+  function liker(index) {
+    let poemes = JSON.parse(localStorage.getItem("poemes")) || [];
+    poemes[index].likes++;
+    localStorage.setItem("poemes", JSON.stringify(poemes));
+    afficher();
+  }
+
+  function afficher() {
+    const liste = document.getElementById("liste");
+    liste.innerHTML = "";
+
+    let poemes = JSON.parse(localStorage.getItem("poemes")) || [];
+
+    poemes.forEach((p, index) => {
+      const div = document.createElement("div");
+      div.className = "poeme";
+
+      div.innerHTML = `
+        <div class="titre">${p.titre}</div>
+        ${p.texte}
+        <div class="auteur">— Alex Messiaen</div>
+        <div class="like" onclick="liker(${index})">🪶 ${p.likes}</div>
+      `;
+
+      liste.appendChild(div);
+    });
+  }
+
+  afficher();
+</script>
+
+</body>
+</html>
